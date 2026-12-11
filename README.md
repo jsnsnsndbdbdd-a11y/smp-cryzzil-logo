@@ -6,39 +6,46 @@
 
 ## Файл пака
 
-**`SMP-CryzZIl-Logo.zip`** — готовый ресурспак.
+**`SMP-CryzZIl-Logo.zip`** — готовый ресурспак (12 КБ).
 
 - Прямая ссылка (GitHub Pages):
   `https://jsnsnsndbdbdd-a11y.github.io/smp-cryzzil-logo/SMP-CryzZIl-Logo.zip`
 - Зеркало (raw):
   `https://raw.githubusercontent.com/jsnsnsndbdbdd-a11y/smp-cryzzil-logo/main/SMP-CryzZIl-Logo.zip`
-- SHA-1: `3600cefcfdcecdde33cd0abb974a181e446aa7aa`
+- SHA-1: `a2ef710b91efb3c0f00658b14285fcc4a72656a3`
 
 ## Как это работает
 
-Логотип нарезан на 3 горизонтальные полосы по 9 px — ровно высота строки
-шрифта Minecraft. Полосы привязаны к символам `U+E000`, `U+E001`, `U+E002`
-приватной области Unicode. Если поставить эти три символа на три соседние
-строки, полосы склеиваются в цельное изображение **206×27 px**.
+В шрифте Minecraft высота строки — ровно **9 px**. Логотип отмасштабирован
+до **264×36** и нарезан на **4 полосы по 9 px**. Полосы привязаны к символам
+`U+E000`…`U+E003` приватной области Unicode: если поставить эти четыре
+символа на четыре соседние строки, полосы склеиваются в цельное
+изображение без швов.
+
+В правом столбце каждой полосы стоит невидимый пиксель (`alpha=1`) —
+он нужен, чтобы у всех глифов была одинаковая ширина (265 px). Иначе
+Minecraft обрезает глиф по последнему непрозрачному столбцу, строки
+центрируются по-разному и полосы разъезжаются по горизонтали.
 
 Файл `assets/minecraft/font/default.json` сохраняет все стандартные
 провайдеры шрифта (`include/space`, `include/default`, `include/unifont`),
-поэтому обычный текст в игре не ломается — добавляются только три глифа.
+поэтому обычный текст в игре не ломается — добавляются только четыре глифа.
+
+Формат пака — 75 (`min_format`/`max_format`), это ровно 1.21.11.
 
 ## Установка на сервер
 
-В `server.properties`:
+`server.properties`:
 
 ```properties
 resource-pack=https://jsnsnsndbdbdd-a11y.github.io/smp-cryzzil-logo/SMP-CryzZIl-Logo.zip
-resource-pack-sha1=3600cefcfdcecdde33cd0abb974a181e446aa7aa
-resource-pack-prompt=
+resource-pack-sha1=a2ef710b91efb3c0f00658b14285fcc4a72656a3
 require-resource-pack=false
 ```
 
 После изменения `server.properties` нужен перезапуск сервера.
 
-В `plugins/TAB/config.yml` (шапка таба):
+`plugins/TAB/config.yml` (шапка таба):
 
 ```yaml
 header-footer:
@@ -48,11 +55,12 @@ header-footer:
         - "\uE000"
         - "\uE001"
         - "\uE002"
-        - "&8» &7Привет, &c&l%player% &8«"
+        - "\uE003"
+        - "<gray>»</gray> <white>Привет,</white> <red>%player%</red> <gray>«</gray>"
 ```
 
-Символы `\uE000`–`\uE002` можно вставлять прямо в YAML (это escape-последовательности
-YAML) — TAB отправит их клиенту, и клиент отрисует полосы логотипа.
+`\uE000`…`\uE003` — escape-последовательности YAML, TAB отправит символы
+клиенту, а клиент с ресурспаком отрисует полосы логотипа.
 
 ## Структура репозитория
 
@@ -70,5 +78,5 @@ YAML) — TAB отправит их клиенту, и клиент отрису
 py build_pack.py
 ```
 
-Скрипт обрежет прозрачные поля, отмасштабирует логотип до 206×27, нарежет
-на 3 полосы, соберёт `SMP-CryzZIl-Logo.zip` и напечатает SHA-1.
+Скрипт обрежет прозрачные поля, отмасштабирует логотип до 264×36, нарежет
+на 4 полосы, соберёт `SMP-CryzZIl-Logo.zip` и напечатает SHA-1.
