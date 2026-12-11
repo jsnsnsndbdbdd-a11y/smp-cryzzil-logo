@@ -1,8 +1,8 @@
 """Собирает ресурспак с логотипом SMP CryzZIl для TAB.
 
-Логотип режется на 3 горизонтальные полосы по 9 px: в шрифте Minecraft
+Логотип режется на 4 горизонтальные полосы по 9 px: в шрифте Minecraft
 высота строки 9 px, поэтому полосы, поставленные на соседние строки,
-склеиваются в одно изображение 206x27 без швов.
+склеиваются в одно изображение 264x36 без швов.
 """
 import hashlib
 import json
@@ -18,10 +18,10 @@ SRC = ROOT / "logo.png"
 PACK = ROOT / "pack"
 DIST = ROOT / "SMP-CryzZIl-Logo.zip"
 
-WIDTH = 206
-ROWS = 3
+WIDTH = 264
+ROWS = 4
 ROW_H = 9
-HEIGHT = ROWS * ROW_H  # 27
+HEIGHT = ROWS * ROW_H  # 36
 
 # ---------- изображение ----------
 im = Image.open(SRC).convert("RGBA")
@@ -52,10 +52,31 @@ font.mkdir(parents=True)
 
 strips = []
 for i in range(ROWS):
-    strip = logo.crop((0, i * ROW_H, WIDTH, (i + 1) * ROW_H))
+    strips.append(logo.crop((0, i * ROW_H, WIDTH, (i + 1) * ROW_H)))
+
+
+def glyph_advance(image):
+    """Повторяет BitmapProvider.getActualGlyphWidth: правый непрозрачный столбец + 1 (+1 запас)."""
+    a = np.asarray(image)[..., 3]
+    cols = np.where((a > 0).any(axis=0))[0]
+    return int(cols.max()) + 2
+
+
+# Полосы обрезаются в шрифте по правому непрозрачному столбцу, поэтому
+# у них получается разная ширина (197 / 205 / 206) — строки центрировались
+# бы по-разному и логотип разъехался бы по горизонтали. Невидимый пиксель
+# (alpha=1) в правом столбце уравнивает ширину всех трёх глифов.
+for i, strip in enumerate(strips):
+    if np.asarray(strip)[0, WIDTH - 1, 3] == 0:
+        strip.putpixel((WIDTH - 1, 0), (255, 255, 255, 1))
+
+advances = [glyph_advance(s) for s in strips]
+print("glyph advances:", advances)
+assert len(set(advances)) == 1, "полосы должны иметь одинаковую ширину глифа"
+
+for i, strip in enumerate(strips):
     name = f"smp_logo_{i + 1}.png"
     strip.save(tex / name, optimize=True)
-    strips.append(strip)
     print("strip", name, strip.size)
 
 mcmeta = {
