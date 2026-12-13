@@ -1,0 +1,21 @@
+name: sync-pack
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pack
+        run: curl -fsSL --retry 3 -o SMP-CryzZIl-Logo.zip "https://files.catbox.moe/8tt75f.zip"
+      - name: Commit and push
+        run: |
+          git config user.name "pack-bot"
+          git config user.email "pack-bot@users.noreply.github.com"
+          git add SMP-CryzZIl-Logo.zip
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "sync pack from source"
+          git push
